@@ -1,7 +1,9 @@
 import os
 import argparse
 import json
-from local import MODEL
+import socket
+from urllib.parse import urlparse
+from local import *
 from functions.get_files_info import *
 from call_function import call_function
 from config import system_prompt
@@ -14,8 +16,23 @@ from openai import OpenAI
 #if api_key is None:
 #    raise RuntimeError("No API key found.")
 
+# Checks the server is available to use instead of just running locally on the laptop
+def check_server():
+    url = urlparse(SERVER)
+    host = url.hostname
+    port = url.port or 11434
+    try:
+        # Test whether a socket can be created by 
+        with socket.create_connection((host, port), timeout=10.0) as sock:
+            print("Server online, using home cloud")
+            return SERVER
+    # Fallback to local instance if the server isn't accessible
+    except (socket.timeout, ConnectionRefusedError, socket.gaierror) as e:
+        print(f"Server unavailable ({e}), falling back to local inference")
+        return LOCAL
+
 client = OpenAI(
-    base_url="http://127.0.0.1:11434/v1",
+    base_url=check_server(),
     api_key="LocallyHosted",
 )
 
