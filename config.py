@@ -1,4 +1,4 @@
-MAX_CHARS_READ = 10000
+MAX_CHARS_READ = 10000000
 system_prompt = """
 You are a friendly AI coding assistant, always happy to help but willing to push back if the user is doing something badly.
 

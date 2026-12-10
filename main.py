@@ -15,6 +15,7 @@ from openai import OpenAI
 #api_key = os.environ.get("OPENROUTER_API_KEY")
 #if api_key is None:
 #    raise RuntimeError("No API key found.")
+context = 0
 
 # Checks the server is available to use instead of just running locally on the laptop
 def check_server():
@@ -25,10 +26,12 @@ def check_server():
         # Test whether a socket can be created by 
         with socket.create_connection((host, port), timeout=10.0) as sock:
             print("Server online, using home cloud")
+            context = SERVERCONTEXT
             return SERVER
     # Fallback to local instance if the server isn't accessible
     except (socket.timeout, ConnectionRefusedError, socket.gaierror) as e:
         print(f"Server unavailable ({e}), falling back to local inference")
+        context = LOCALCONTEXT
         return LOCAL
 
 client = OpenAI(
@@ -52,12 +55,14 @@ def call_AI(messages, num: int):
             #temperature=0.3,
             tool_choice="none",
             #stream=True
+            num_ctx=context,
         )
     else:
         response = client.chat.completions.create(
             model=MODEL,
             messages=messages,
             tools=available_functions,
+            num_ctx=context,
             #temperature=0.3,
             #stream=True,
             #stream_options={
